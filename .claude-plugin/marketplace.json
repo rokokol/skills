@@ -134,9 +134,9 @@
     },
     {
       "name": "papers",
-      "source": { "source": "github", "repo": "rokokol/papers-skill" },
+      "source": { "source": "github", "repo": "rokokol/scientific-agent-kit" },
       "description": "Find, read and compare scientific papers without spending the conversation's context on them: a shortlist for a topic, a bounded digest of one paper, and a comparison of several",
-      "homepage": "https://github.com/rokokol/papers-skill",
+      "homepage": "https://github.com/rokokol/scientific-agent-kit",
       "license": "MIT",
       "category": "research",
       "keywords": ["papers", "research", "arxiv", "literature"]
