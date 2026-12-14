@@ -133,15 +133,6 @@
       "keywords": ["obsidian", "notes", "vault", "cli"]
     },
     {
-      "name": "papers",
-      "source": { "source": "github", "repo": "rokokol/scientific-agent-kit" },
-      "description": "Find, read and compare scientific papers without spending the conversation's context on them: a shortlist for a topic, a bounded digest of one paper, and a comparison of several",
-      "homepage": "https://github.com/rokokol/scientific-agent-kit",
-      "license": "MIT",
-      "category": "research",
-      "keywords": ["papers", "research", "arxiv", "literature"]
-    },
-    {
       "name": "phone-alert",
       "source": { "source": "github", "repo": "rokokol/phone-alert-skill" },
       "description": "Call a person to their Android phone through Termux: a long-short-long vibration, the torch and a notification with sound now, or an alarm in the clock app at a set time",

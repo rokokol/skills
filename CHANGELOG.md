@@ -2,6 +2,10 @@
 
 This repository is read at whatever revision you have checked out, so its entries are dated rather than numbered
 
+## 2026-12-14
+
+- `papers` is no longer listed. Its repository stays where it is
+
 ## 2026-10-24
 
 - `companion` is no longer listed. Its repository stays where it is
