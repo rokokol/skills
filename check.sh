@@ -3,7 +3,7 @@
 # not parse, or that names a repository nobody can clone, breaks /plugin for everyone who
 # added this marketplace, and it breaks silently — the reader sees an install refuse
 # Needs bash 3.2, jq and POSIX tools, so it runs unchanged under the bash macOS ships.
-# The remote mode needs git and reaches the network, which is why it is a mode of its own
+# The remote mode needs git, curl 7.71 or later, and network access
 set -euo pipefail
 
 usage() {
@@ -177,25 +177,26 @@ check_remote() {
   # name in its own frontmatter. A skill renamed in its own repository leaves this file
   # pointing at a name nothing answers to, and the install refuses without saying why
   command -v curl >/dev/null || die "curl is missing, and the frontmatter is read over https"
-  local wrong=0 entry repo want got
+  local unreadable=0 wrong=0 entry repo source got
   while IFS=$'\t' read -r entry repo; do
-    # The frontmatter only: a name: line in the body is prose, and the first block is what
-    # an agent reads the skill's own name from. The reader takes the first match and then
-    # keeps reading — an awk that exits early leaves curl writing into a closed pipe, and
-    # under pipefail that SIGPIPE becomes the status of a pipeline that did its job
-    got=$(curl -sfL --max-time 20 "https://raw.githubusercontent.com/$repo/HEAD/SKILL.md" |
-      awk '/^---[ \t]*$/ { f++; next }
-           f == 1 && /^name:/ && !seen { sub(/^name:[ \t]*/, ""); gsub(/^"|"$/, ""); print; seen = 1 }') || got=""
-    want="$entry"
-    if [[ "$got" == "$want" ]]; then
+    if ! source=$(curl -fsSL --retry 2 --retry-all-errors --retry-max-time 15 --max-time 10 \
+      "https://raw.githubusercontent.com/$repo/HEAD/SKILL.md"); then
+      echo "   $repo: could not read SKILL.md" >&2
+      unreadable=$((unreadable + 1))
+      continue
+    fi
+    # A name: line outside the frontmatter does not define the skill name
+    got=$(awk '/^---[ \t]*$/ { f++; next }
+               f == 1 && /^name:/ { sub(/^name:[ \t]*/, ""); gsub(/^"|"$/, ""); print; exit }' <<<"$source")
+    if [[ "$got" == "$entry" ]]; then
       echo "   ok   $entry"
     else
-      echo "   $repo calls its skill '${got:-nothing readable}', this file calls it '$want'" >&2
+      echo "   $repo calls its skill '${got:-no name in frontmatter}', this file calls it '$entry'" >&2
       wrong=$((wrong + 1))
     fi
   done < <(jq -r '.plugins[] | "\(.name)\t\(.source.repo)"' "$manifest")
-  ((wrong == 0)) ||
-    fail "$wrong entr(y|ies) name a skill by a name it does not answer to"
+  ((unreadable == 0 && wrong == 0)) ||
+    fail "could not read $unreadable skill file(s); $wrong skill name(s) did not match"
 }
 
 case "$mode" in
